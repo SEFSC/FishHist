@@ -74,15 +74,16 @@ area_xref <- read.csv("data-raw/zone_name_xref.csv",
   dplyr::select(ZONE, ZONE_USE)
 
 mh_setup <- mh_raw |>
+  dplyr::left_join(detailed_xref, by = "MANAGEMENT_TYPE") |>
   # Rename "ALL" records to 'RECREATIONAL,COMMERCIAL'
   dplyr::mutate(SECTOR_USE = dplyr::case_when(
-    MANAGEMENT_CATEGORY != "CATCH LIMITS" & SECTOR == "ALL" ~
+    SECTOR == "ALL" & DETAILED == "NO" ~ SECTOR,
+    SECTOR == "ALL" & MANAGEMENT_CATEGORY != "CATCH LIMITS" ~
       "RECREATIONAL,COMMERCIAL",
     TRUE ~ SECTOR)
                 ) |>
   # Expand SECTOR_USE at the commas
   tidyr::separate_rows(SECTOR_USE) |>
-  dplyr::left_join(detailed_xref, by = "MANAGEMENT_TYPE") |>
   # CREATE: the variables of O_COMMON_NAME, O_SPECIES_AGGREGATE,
   # O_SPECIES_GROUP to retain the original species information from the raw
   # data
